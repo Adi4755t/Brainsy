@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Stroke Risk Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+    <style>
+        /* Embedded modern styling */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            max-width: 720px;
+            width: 100%;
+            border-radius: 20px;
+            padding: 40px 50px;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .container:hover {
+            box-shadow: 0 25px 60px rgba(102, 126, 234, 0.6);
+        }
+
+        h1 {
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.8rem;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            user-select: none;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            outline-offset: 2px;
+            outline-color: transparent;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea;
+            outline-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.6);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+            padding: 20px 10px;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.5);
+            transition: background 0.4s ease, box-shadow 0.3s ease;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: linear-gradient(90deg, #5563c1, #613d8e);
+            box-shadow: 0 8px 20px rgba(86, 99, 201, 0.7);
+        }
+
+        .result {
+            margin-top: 40px;
+            padding: 30px 35px;
+            border-radius: 18px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            user-select: none;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            transition: border-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Risk color styles */
+        .result p:first-child strong {
+            padding: 4px 12px;
+            border-radius: 12px;
+            color: white;
+            background-color: #4caf50; /* green for low risk */
+        }
+        .result p:first-child strong.medium {
+            background-color: #ff9800; /* amber for medium risk */
+        }
+        .result p:first-child strong.high {
+            background-color: #f44336; /* red for high risk */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Stroke Risk Prediction</h1>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="{% if field.name in 'age avg_glucose_level bmi' %}full-width{% endif %}">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+            <div class="full-width">
+                <button type="submit" class="btn">Predict</button>
+            </div>
+        </form>
+
+        {% if prediction is not None %}
+        <div class="result">
+            <p>Risk Level: <strong class="{% if risk == 'High Risk of Stroke' %}high{% elif risk == 'Medium Risk of Stroke' %}medium{% else %}low{% endif %}">{{ risk }}</strong></p>
+            <p>Probability of Stroke: <strong>{{ probability }}</strong></p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
